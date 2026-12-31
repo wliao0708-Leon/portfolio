@@ -1,6 +1,17 @@
 (() => {
   'use strict';
 
+  // Older Pages HTML built the timeline in JS. Request the static page once
+  // if a browser reuses that HTML with the new script during rollout.
+  if (document.body.matches('.page-inner, .page-home')) {
+    const url = new URL(location.href);
+    if (!url.searchParams.has('v')) {
+      url.searchParams.set('v', '20261231-1');
+      location.replace(url.href);
+    }
+    return;
+  }
+
   // These links predate the move from a single page to six HTML documents.
   const legacyPages = {
     '#about': 'about.html',
@@ -37,7 +48,8 @@
     setMenu(false);
   }
   syncMenu();
-  compact.addEventListener('change', syncMenu);
+  if (compact.addEventListener) compact.addEventListener('change', syncMenu);
+  else compact.addListener(syncMenu);
   toggle.addEventListener('click', () => setMenu(nav.hidden));
   nav.addEventListener('click', () => setMenu(false));
   window.addEventListener('pageshow', syncMenu);
